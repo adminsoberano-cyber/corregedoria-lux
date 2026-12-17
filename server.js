@@ -55,7 +55,7 @@ app.get("/api/applications", admin, async (req,res) => {
 });
 app.delete("/api/applications/:id", admin, async (req,res) => {
   try {
-    if (!/^\\d+$/.test(req.params.id)) return res.status(400).json({ error: "Candidatura inválida." });
+    if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ error: "Candidatura inválida." });
     const result = await pool.query("DELETE FROM applications WHERE id = $1", [req.params.id]);
     if (!result.rowCount) return res.status(404).json({ error: "Candidatura não encontrada." });
     res.json({ ok: true });
