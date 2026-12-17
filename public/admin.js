@@ -37,7 +37,19 @@ async function load(){
   const d=item.data||{},card=document.createElement("article");card.className="panel application-card";
   const title=document.createElement("h3");title.textContent="#"+item.id+" · "+(d.nome||"Candidato");
   const date=document.createElement("p");date.className="application-date";date.textContent="Recebida em "+new Date(item.created_at).toLocaleString("pt-PT");
-  card.append(title,date);
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="ELIMINAR CANDIDATURA";
+  remove.addEventListener("click",async()=>{
+   if(!window.confirm("Tens a certeza de que queres eliminar permanentemente esta candidatura? Esta ação não pode ser desfeita."))return;
+   remove.disabled=true;
+   try{
+    const response=await fetch("/api/applications/"+encodeURIComponent(item.id),{method:"DELETE"});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Erro ao eliminar.");
+    card.remove();
+    if(!list.querySelector(".application-card"))list.textContent="Ainda não existem candidaturas.";
+   }catch(error){alert(error.message);remove.disabled=false;}
+  });
+  card.append(title,date,remove);
   addSection(card,"01 · Dados do candidato",d,["nome","idade","patente","tempoRp","adminCidade","experienciaCorregedoria","discord","blacklist"]);
   addSection(card,"02 · Informações adicionais",d,["intriga","familiares","atos"]);
   addSection(card,"03 · Questionário",d,["q1","q2","q3","q4","q5","q6","q7","q8"]);
