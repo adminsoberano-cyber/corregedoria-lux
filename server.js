@@ -53,6 +53,14 @@ app.get("/api/applications", admin, async (req,res) => {
   try { const r = await pool.query("SELECT id, created_at, data FROM applications ORDER BY created_at DESC"); res.json(r.rows); }
   catch(e) { console.error(e); res.status(500).json({error:"Erro ao carregar candidaturas."}); }
 });
+app.delete("/api/applications/:id", admin, async (req,res) => {
+  try {
+    if (!/^\\d+$/.test(req.params.id)) return res.status(400).json({ error: "Candidatura inválida." });
+    const result = await pool.query("DELETE FROM applications WHERE id = $1", [req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: "Candidatura não encontrada." });
+    res.json({ ok: true });
+  } catch(e) { console.error(e); res.status(500).json({ error: "Não foi possível eliminar a candidatura." }); }
+});
 app.get("/api/export.csv", admin, async (req,res) => {
   try {
     const r = await pool.query("SELECT id, created_at, data FROM applications ORDER BY created_at DESC");
